@@ -1,0 +1,61 @@
+--- backend/subscription-service/src/main/java/com/subscript/subscription/service/service/impl/UsageDataServiceImpl.java
++++ backend/subscription-service/src/main/java/com/subscript/subscription/service/service/impl/UsageDataServiceImpl.java
+@@ -87,22 +87,6 @@
+             }
+         }
+ 
+-        BigDecimal overageCharge = BigDecimal.ZERO;
+-
+-        if (sub.getStatus() != Subscription.Status.trial && meterId != null) {
+-            PlanMeterMapping mapping = planMeterMappingRepository
+-                    .findByPlan_PlanId(sub.getPlan().getPlanId())
+-                    .stream()
+-                    .filter(m -> m.getMeter().getMeterId().equals(meterId))
+-                    .findFirst()
+-                    .orElse(null);
+-
+-            if (mapping != null) {
+-                long previousUsage = usageDataRepository
+-                        .findBySubscription_SubscriptionId(subscriptionId)
+-                        .stream()
+-                        .mapToLong(u -> u.getApiCalls() == null ? 0L : u.getApiCalls())
+-                        .sum();
+-
+-                long newTotalUsage = previousUsage + (apiCalls != null ? apiCalls : 0);
+-                int freeUnits = mapping.getFreeUnits() == null ? 0 : mapping.getFreeUnits();
+-                BigDecimal pricePerUnit = mapping.getPricePerUnit() == null ? BigDecimal.ZERO : mapping.getPricePerUnit();
+-
+-                if (newTotalUsage > freeUnits) {
+-                    // Only charge for the part of THIS usage that exceeds free units
+-                    long billableUnitsInThisRequest = Math.min(
+-                            apiCalls != null ? apiCalls : 0, 
+-                            newTotalUsage - freeUnits
+-                    );
+-                    if (billableUnitsInThisRequest > 0) {
+-                        overageCharge = BigDecimal.valueOf(billableUnitsInThisRequest).multiply(pricePerUnit);
+-                    }
+-                }
+-            }
+-        }
+-
+         UsageData usage = new UsageData();
+ 
+         usage.setSubscription(sub);
+@@ -131,10 +115,13 @@
+             subscriptionService.checkTrialStatus(subscriptionId);
+         }
+ 
++        UsageSummaryResponse summary = getUsageSummary(subscriptionId);
++
+         // Usage-based billing: when this record exceeds the plan's included units,
+         // bill the overage by REUSING the existing invoice generation (which adds
+         // the latest usage's overageCharge to base + tax). No new billing logic.
+-        if (overageCharge.compareTo(BigDecimal.ZERO) > 0) {
++        if (sub.getStatus() != Subscription.Status.trial &&
++            summary.getOverage() != null && summary.getOverage().compareTo(BigDecimal.ZERO) > 0) {
+             InvoiceGenerateRequest invoiceRequest = new InvoiceGenerateRequest();
+             invoiceRequest.setSubscriptionId(subscriptionId);
+             invoiceService.generateInvoice(invoiceRequest);
+         }
+ 
+         return saved;

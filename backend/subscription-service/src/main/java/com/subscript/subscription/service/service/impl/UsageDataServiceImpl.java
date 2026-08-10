@@ -48,6 +48,12 @@ public class UsageDataServiceImpl implements UsageDataService {
         return UsageDataMapper.toResponse(usage);
     }
 
+    //  First, we validate that the subscription exists and is not expired or cancelled. If a meter is provided, 
+    // we verify that the meter is actually mapped to the customer's subscription plan using PlanMeterMapping.'
+    // ' Then we save the usage data. After saving, we calculate the usage summary by finding the plan's configured 
+    // free units, usage limit, and price per extra unit. If the customer's usage exceeds the included free units and 
+    // the subscription is not in trial, we calculate the overage charge and trigger invoice generation through the existing InvoiceService."//
+
     @Transactional
     public UsageData recordUsage(
             Integer subscriptionId,
@@ -87,7 +93,6 @@ public class UsageDataServiceImpl implements UsageDataService {
             }
         }
 
-
         UsageData usage = new UsageData();
 
         usage.setSubscription(sub);
@@ -122,7 +127,7 @@ public class UsageDataServiceImpl implements UsageDataService {
         // bill the overage by REUSING the existing invoice generation (which adds
         // the latest usage's overageCharge to base + tax). No new billing logic.
         if (sub.getStatus() != Subscription.Status.trial &&
-            summary.getOverage() != null && summary.getOverage().compareTo(BigDecimal.ZERO) > 0) {
+                summary.getOverage() != null && summary.getOverage().compareTo(BigDecimal.ZERO) > 0) {
             InvoiceGenerateRequest invoiceRequest = new InvoiceGenerateRequest();
             invoiceRequest.setSubscriptionId(subscriptionId);
             invoiceService.generateInvoice(invoiceRequest);

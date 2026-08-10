@@ -6,9 +6,9 @@ import java.time.LocalDateTime;
 
 @Entity
 @Table(name = "users")
-@Data
-@NoArgsConstructor
-@AllArgsConstructor
+@Data // getters and setters
+@NoArgsConstructor // bina args ka contruor
+@AllArgsConstructor // all args ka contruor
 @com.fasterxml.jackson.annotation.JsonIgnoreProperties({ "hibernateLazyInitializer", "handler" })
 public class User {
 
@@ -20,6 +20,8 @@ public class User {
     @Column(name = "email", unique = true, nullable = false, length = 100)
     private String email;
 
+    // Never serialize the password hash (e.g. the nested User on an audit log).
+    @com.fasterxml.jackson.annotation.JsonIgnore
     @Column(name = "password_hash", nullable = false)
     private String passwordHash;
 

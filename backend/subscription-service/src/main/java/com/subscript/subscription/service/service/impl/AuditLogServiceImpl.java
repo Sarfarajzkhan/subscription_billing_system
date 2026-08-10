@@ -36,6 +36,19 @@ public class AuditLogServiceImpl implements AuditLogService {
         return auditLogRepository.findAllByOrderByCreatedAtDesc();
     }
 
+    // Optional filters applied over the newest-first list. A null/blank filter
+    // is ignored, so GET /api/audit-logs with no params returns everything.
+    public List<AuditLog> getLogs(String action, String entityType, Integer userId) {
+        return auditLogRepository.findAllByOrderByCreatedAtDesc().stream()
+                .filter(l -> action == null || action.isBlank()
+                        || action.equalsIgnoreCase(l.getAction()))
+                .filter(l -> entityType == null || entityType.isBlank()
+                        || entityType.equalsIgnoreCase(l.getEntityType()))
+                .filter(l -> userId == null
+                        || (l.getUser() != null && userId.equals(l.getUser().getUserId())))
+                .toList();
+    }
+
     public List<AuditLog> getLogsByUser(Integer userId) {
         return auditLogRepository.findByUser_UserIdOrderByCreatedAtDesc(userId);
     }

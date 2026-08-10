@@ -27,59 +27,58 @@ import java.util.Objects;
 @RequiredArgsConstructor
 public class DashboardServiceImpl implements DashboardService {
 
-    private final SubscriptionRepository subscriptionRepository;
-    private final CustomerRepository customerRepository;
-    private final InvoiceRepository invoiceRepository;
-    private final PaymentRepository paymentRepository;
+        private final SubscriptionRepository subscriptionRepository;
+        private final CustomerRepository customerRepository;
+        private final InvoiceRepository invoiceRepository;
+        private final PaymentRepository paymentRepository;
 
-    @Override
-    public DashboardResponse getOverview() {
+        @Override
+        public DashboardResponse getOverview() {
 
-        List<Subscription> activeSubs =
-                subscriptionRepository.findByStatus(Subscription.Status.active);
+                List<Subscription> activeSubs = subscriptionRepository.findByStatus(Subscription.Status.active);
 
-        BigDecimal mrr = activeSubs.stream()
-                .map(this::monthlyPrice)
-                .reduce(BigDecimal.ZERO, BigDecimal::add);
+                BigDecimal mrr = activeSubs.stream()
+                                .map(this::monthlyPrice)
+                                .reduce(BigDecimal.ZERO, BigDecimal::add);
 
-        BigDecimal arr = mrr.multiply(BigDecimal.valueOf(12));
+                BigDecimal arr = mrr.multiply(BigDecimal.valueOf(12));
 
-        long totalCustomers = customerRepository.count();
+                long totalCustomers = customerRepository.count();
 
-        long paidInvoices = invoiceRepository.countByStatus(Invoice.Status.paid);
-        long pendingInvoices = invoiceRepository.countByStatus(Invoice.Status.pending);
+                long paidInvoices = invoiceRepository.countByStatus(Invoice.Status.paid);
+                long pendingInvoices = invoiceRepository.countByStatus(Invoice.Status.pending);
 
-        BigDecimal revenue = invoiceRepository.findByStatus(Invoice.Status.paid).stream()
-                .map(Invoice::getTotalAmount)
-                .filter(Objects::nonNull)
-                .reduce(BigDecimal.ZERO, BigDecimal::add);
+                BigDecimal revenue = invoiceRepository.findByStatus(Invoice.Status.paid).stream()
+                                .map(Invoice::getTotalAmount)
+                                .filter(Objects::nonNull)
+                                .reduce(BigDecimal.ZERO, BigDecimal::add);
 
-        BigDecimal payments = paymentRepository.findAll().stream()
-                .filter(p -> p.getStatus() == Payment.Status.success)
-                .map(Payment::getAmountPaid)
-                .filter(Objects::nonNull)
-                .reduce(BigDecimal.ZERO, BigDecimal::add);
+                BigDecimal payments = paymentRepository.findAll().stream()
+                                .filter(p -> p.getStatus() == Payment.Status.success)
+                                .map(Payment::getAmountPaid)
+                                .filter(Objects::nonNull)
+                                .reduce(BigDecimal.ZERO, BigDecimal::add);
 
-        return new DashboardResponse(
-                mrr,
-                arr,
-                activeSubs.size(),
-                totalCustomers,
-                revenue,
-                paidInvoices,
-                pendingInvoices,
-                payments);
-    }
-
-    /** Plan price normalised to a monthly figure (annual plans divided by 12). */
-    private BigDecimal monthlyPrice(Subscription sub) {
-        SubscriptionPlan plan = sub.getPlan();
-        if (plan == null || plan.getBasePrice() == null) {
-            return BigDecimal.ZERO;
+                return new DashboardResponse(
+                                mrr,
+                                arr,
+                                activeSubs.size(),
+                                totalCustomers,
+                                revenue,
+                                paidInvoices,
+                                pendingInvoices,
+                                payments);
         }
-        BigDecimal base = plan.getBasePrice();
-        return plan.getBillingCycle() == SubscriptionPlan.BillingCycle.annual
-                ? base.divide(BigDecimal.valueOf(12), 2, RoundingMode.HALF_UP)
-                : base;
-    }
+
+        /** Plan price normalised to a monthly figure (annual plans divided by 12). */
+        private BigDecimal monthlyPrice(Subscription sub) {
+                SubscriptionPlan plan = sub.getPlan();
+                if (plan == null || plan.getBasePrice() == null) {
+                        return BigDecimal.ZERO;
+                }
+                BigDecimal base = plan.getBasePrice();
+                return plan.getBillingCycle() == SubscriptionPlan.BillingCycle.annual
+                                ? base.divide(BigDecimal.valueOf(12), 2, RoundingMode.HALF_UP)
+                                : base;
+        }
 }

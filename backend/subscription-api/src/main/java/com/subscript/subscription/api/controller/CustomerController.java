@@ -10,24 +10,24 @@ import java.util.List;
 
 public interface CustomerController {
 
-    ResponseEntity<CustomerResponse> createCustomer(CustomerRequest request);
+        ResponseEntity<CustomerResponse> createCustomer(CustomerRequest request);
 
-    ResponseEntity<List<CustomerResponse>> getAllCustomers();
+        ResponseEntity<List<CustomerResponse>> getAllCustomers();
 
-    ResponseEntity<CustomerResponse> getCustomerById(Integer id);
+        ResponseEntity<CustomerResponse> getCustomerById(Integer id);
 
-    ResponseEntity<CustomerResponse> getCustomerByEmail(String email);
+        ResponseEntity<CustomerResponse> getCustomerByEmail(String email);
 
-    ResponseEntity<List<CustomerResponse>> searchCustomers(String keyword);
+        ResponseEntity<List<CustomerResponse>> searchCustomers(String keyword);
 
-    ResponseEntity<CustomerResponse> updateCustomer(Integer id, CustomerRequest request);
+        ResponseEntity<CustomerResponse> updateCustomer(Integer id, CustomerRequest request);
 
-    ResponseEntity<String> deleteCustomer(Integer id);
+        ResponseEntity<String> deleteCustomer(Integer id);
 
-    ResponseEntity<CustomerResponse> getMyProfile(
-            java.security.Principal principal);
+        ResponseEntity<CustomerResponse> getMyProfile(
+                        java.security.Principal principal);
 
-    ResponseEntity<CustomerResponse> updateMyProfile(
-            java.security.Principal principal,
-            CustomerRequest request);
+        ResponseEntity<CustomerResponse> updateMyProfile(
+                        java.security.Principal principal,
+                        CustomerRequest request);
 }

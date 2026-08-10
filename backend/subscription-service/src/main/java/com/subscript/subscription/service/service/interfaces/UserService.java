@@ -8,11 +8,18 @@ import java.util.List;
 
 public interface UserService {
     User createUser(User user);
+
     List<User> getAllUsers();
+
     User getUserById(Integer userId);
+
     User getUserByEmail(String email);
+
     User updateUser(Integer userId, User updatedData);
+
     void deleteUser(Integer userId);
+
     User deactivateUser(Integer userId);
+
     User activateUser(Integer userId);
 }

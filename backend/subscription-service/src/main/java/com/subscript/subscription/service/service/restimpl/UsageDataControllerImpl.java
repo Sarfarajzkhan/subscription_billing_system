@@ -35,7 +35,7 @@ public class UsageDataControllerImpl implements UsageDataController {
     public ResponseEntity<UsageDataResponse> recordUsage(
             @RequestBody UsageDataRequest request) {
 
-        // RBAC: only the owning customer or an IT Admin may generate usage.
+        // RBAC: only the owning customer generate usage.
         enforceCanModifyUsage(request.getSubscriptionId());
 
         System.out.println("========== REQUEST RECEIVED ==========");

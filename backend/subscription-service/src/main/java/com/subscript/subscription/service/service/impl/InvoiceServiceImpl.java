@@ -9,6 +9,7 @@ import com.subscript.subscription.api.wrapper.response.InvoiceResponse;
 import com.subscript.subscription.api.wrapper.response.UsageSummaryResponse;
 import com.subscript.subscription.service.repository.InvoiceRepository;
 import com.subscript.subscription.service.repository.SubscriptionRepository;
+import com.subscript.subscription.service.service.interfaces.AuditLogService;
 import com.subscript.subscription.service.service.interfaces.InvoiceService;
 import com.subscript.subscription.service.service.interfaces.UsageDataService;
 import lombok.RequiredArgsConstructor;
@@ -31,6 +32,7 @@ public class InvoiceServiceImpl implements InvoiceService {
 
     private final InvoiceRepository invoiceRepository;
     private final SubscriptionRepository subscriptionRepository;
+    private final AuditLogService auditLogService;
 
     // Reuse the meter-based usage calculation (same one the Usage Summary /
     // Simulator use) as the single source of overage. @Lazy breaks the
@@ -135,6 +137,17 @@ public class InvoiceServiceImpl implements InvoiceService {
         invoice.setStatus(Invoice.Status.pending);
 
         Invoice saved = invoiceRepository.save(invoice);
+
+        try {
+            auditLogService.log(
+                    subscription.getCustomer().getUser().getUserId(),
+                    "INVOICE_GENERATED",
+                    "INVOICE",
+                    saved.getInvoiceId(),
+                    "Invoice generated: " + saved.getInvoiceNumber());
+        } catch (RuntimeException ignored) {
+            // auditing is non-critical
+        }
 
         return InvoiceMapper.toResponse(saved);
     }

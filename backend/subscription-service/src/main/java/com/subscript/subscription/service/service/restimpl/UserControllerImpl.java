@@ -14,7 +14,7 @@ import java.util.List;
 @RestController
 @RequestMapping("/api/users")
 @RequiredArgsConstructor
-@CrossOrigin(origins = "http://localhost:4200")
+@CrossOrigin(origins = "http://localhost:4200") //
 public class UserControllerImpl implements UserController {
 
         private final UserService userService;
@@ -25,8 +25,8 @@ public class UserControllerImpl implements UserController {
         public ResponseEntity<User> createUser(
                         @RequestBody User user) {
 
-                User saved = userService.createUser(user);
-                return ResponseEntity.ok(saved);
+                User abc = userService.createUser(user);
+                return ResponseEntity.ok(abc);
         }
 
         // GET /api/users

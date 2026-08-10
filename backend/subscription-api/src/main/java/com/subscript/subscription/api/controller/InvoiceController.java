@@ -9,27 +9,27 @@ import java.util.List;
 
 public interface InvoiceController {
 
-    @org.springframework.web.bind.annotation.PostMapping("/generate")
-    ResponseEntity<InvoiceResponse> generateInvoice(
-            @RequestBody InvoiceGenerateRequest request);
+        @org.springframework.web.bind.annotation.PostMapping("/generate")
+        ResponseEntity<InvoiceResponse> generateInvoice(
+                        @RequestBody InvoiceGenerateRequest request);
 
-    ResponseEntity<List<InvoiceResponse>> getAllInvoices();
+        ResponseEntity<List<InvoiceResponse>> getAllInvoices();
 
-    ResponseEntity<List<InvoiceResponse>> getByCustomer(
-            Integer customerId);
+        ResponseEntity<List<InvoiceResponse>> getByCustomer(
+                        Integer customerId);
 
-    ResponseEntity<List<InvoiceResponse>> getByStatus(
-            String status);
+        ResponseEntity<List<InvoiceResponse>> getByStatus(
+                        String status);
 
-    ResponseEntity<InvoiceResponse> getById(
-            Integer id);
+        ResponseEntity<InvoiceResponse> getById(
+                        Integer id);
 
-    ResponseEntity<InvoiceResponse> markAsPaid(
-            Integer id);
+        ResponseEntity<InvoiceResponse> markAsPaid(
+                        Integer id);
 
-    ResponseEntity<InvoiceResponse> markAsOverdue(
-            Integer id);
+        ResponseEntity<InvoiceResponse> markAsOverdue(
+                        Integer id);
 
-    ResponseEntity<String> deleteInvoice(
-            Integer id);
+        ResponseEntity<String> deleteInvoice(
+                        Integer id);
 }

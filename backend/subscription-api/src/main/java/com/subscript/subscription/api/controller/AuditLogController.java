@@ -14,7 +14,8 @@ public interface AuditLogController {
             Integer entityId,
             String description);
 
-    ResponseEntity<List<AuditLog>> getAllLogs();
+    ResponseEntity<List<AuditLog>> getAllLogs(
+            String action, String entityType, Integer userId);
 
     ResponseEntity<List<AuditLog>> getLogsByUser(Integer userId);
 

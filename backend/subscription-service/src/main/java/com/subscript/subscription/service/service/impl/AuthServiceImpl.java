@@ -8,6 +8,7 @@ import com.subscript.subscription.api.wrapper.response.LoginResponse;
 import com.subscript.subscription.api.wrapper.response.RegisterResponse;
 import com.subscript.subscription.service.repository.CustomerRepository;
 import com.subscript.subscription.service.repository.UserRepository;
+import com.subscript.subscription.service.service.interfaces.AuditLogService;
 import com.subscript.subscription.service.service.interfaces.AuthService;
 import com.subscript.subscription.service.service.security.JwtService;
 import lombok.RequiredArgsConstructor;
@@ -26,6 +27,16 @@ public class AuthServiceImpl implements AuthService {
     private final PasswordEncoder passwordEncoder;
     private final AuthenticationManager authenticationManager;
     private final JwtService jwtService;
+    private final AuditLogService auditLogService;
+
+    /** Best-effort audit — never let a logging failure break auth. */
+    private void audit(Integer userId, String action, Integer entityId, String description) {
+        try {
+            auditLogService.log(userId, action, "USER", entityId, description);
+        } catch (RuntimeException ignored) {
+            // auditing is non-critical
+        }
+    }
 
     /**
      * Registration flow:
@@ -70,6 +81,9 @@ public class AuthServiceImpl implements AuthService {
 
         Customer savedCustomer = customerRepository.save(customer);
 
+        audit(savedUser.getUserId(), "USER_REGISTERED", savedUser.getUserId(),
+                "User registered: " + savedUser.getEmail());
+
         return new RegisterResponse(
                 "Registration successful",
                 savedUser.getUserId(),
@@ -96,6 +110,9 @@ public class AuthServiceImpl implements AuthService {
                 .orElseThrow(() -> new RuntimeException("User not found"));
 
         String token = jwtService.generateToken(user);
+
+        audit(user.getUserId(), "USER_LOGIN", user.getUserId(),
+                "User logged in: " + user.getEmail());
 
         return new LoginResponse(
                 token,

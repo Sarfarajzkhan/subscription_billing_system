@@ -6,32 +6,32 @@ import java.util.List;
 
 public interface SubscriptionService {
 
-    SubscriptionResponse subscribe(
-            Integer customerId,
-            Integer planId,
-            String couponCode);
+        SubscriptionResponse subscribe(
+                        Integer customerId,
+                        Integer planId,
+                        String couponCode);
 
-    List<SubscriptionResponse> getAllSubscriptions();
+        List<SubscriptionResponse> getAllSubscriptions();
 
-    List<SubscriptionResponse> getSubscriptionsByCustomer(
-            Integer customerId);
+        List<SubscriptionResponse> getSubscriptionsByCustomer(
+                        Integer customerId);
 
-    SubscriptionResponse getSubscriptionById(
-            Integer id);
+        SubscriptionResponse getSubscriptionById(
+                        Integer id);
 
-    SubscriptionResponse upgradePlan(
-            Integer subscriptionId,
-            Integer newPlanId);
+        SubscriptionResponse upgradePlan(
+                        Integer subscriptionId,
+                        Integer newPlanId);
 
-    SubscriptionResponse cancelSubscription(
-            Integer id);
+        SubscriptionResponse cancelSubscription(
+                        Integer id);
 
-    void deleteSubscription(
-            Integer id);
+        void deleteSubscription(
+                        Integer id);
 
-    void checkTrialStatus(
-            Integer subscriptionId);
+        void checkTrialStatus(
+                        Integer subscriptionId);
 
-    java.util.Map<String, Object> getTrialStatus(
-            Integer subscriptionId);
+        java.util.Map<String, Object> getTrialStatus(
+                        Integer subscriptionId);
 }

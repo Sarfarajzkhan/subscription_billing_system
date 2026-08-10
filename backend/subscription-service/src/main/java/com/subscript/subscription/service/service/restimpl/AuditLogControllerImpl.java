@@ -30,10 +30,15 @@ public class AuditLogControllerImpl implements AuditLogController {
                 auditLogService.log(userId, action, entityType, entityId, description));
     }
 
+    // GET /api/audit-logs?action=&entityType=&userId=  (all filters optional)
     @Override
     @GetMapping
-    public ResponseEntity<List<AuditLog>> getAllLogs() {
-        return ResponseEntity.ok(auditLogService.getAllLogs());
+    public ResponseEntity<List<AuditLog>> getAllLogs(
+            @RequestParam(required = false) String action,
+            @RequestParam(required = false) String entityType,
+            @RequestParam(required = false) Integer userId) {
+        return ResponseEntity.ok(
+                auditLogService.getLogs(action, entityType, userId));
     }
 
     @Override

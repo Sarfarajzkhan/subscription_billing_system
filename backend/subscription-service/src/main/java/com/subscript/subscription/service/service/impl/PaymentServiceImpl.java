@@ -34,6 +34,21 @@ public class PaymentServiceImpl implements PaymentService {
     private final InvoiceRepository invoiceRepository;
     private final CustomerRepository customerRepository;
     private final RazorpayGateway razorpayGateway;
+    private final com.subscript.subscription.service.service.interfaces.AuditLogService auditLogService;
+
+    /** Best-effort audit — never let a logging failure break the payment. */
+    private void auditPaymentSuccess(Payment payment) {
+        try {
+            auditLogService.log(
+                    payment.getCustomer().getUser().getUserId(),
+                    "PAYMENT_SUCCESS",
+                    "PAYMENT",
+                    payment.getPaymentId(),
+                    "Payment successful: " + payment.getTransactionId());
+        } catch (RuntimeException ignored) {
+            // auditing is non-critical
+        }
+    }
 
     private static final String CURRENCY = "INR";
 
@@ -131,6 +146,8 @@ public class PaymentServiceImpl implements PaymentService {
         invoice.setPaidAt(LocalDateTime.now());
         invoiceRepository.save(invoice);
 
+        auditPaymentSuccess(saved);
+
         return PaymentMapper.toResponse(saved);
     }
 
@@ -184,6 +201,8 @@ public class PaymentServiceImpl implements PaymentService {
         invoice.setPaidAt(LocalDateTime.now());
 
         invoiceRepository.save(invoice);
+
+        auditPaymentSuccess(savedPayment);
 
         return PaymentMapper.toResponse(savedPayment);
     }

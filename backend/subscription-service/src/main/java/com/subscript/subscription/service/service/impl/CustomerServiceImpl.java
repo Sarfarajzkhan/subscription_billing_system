@@ -37,7 +37,7 @@ public class CustomerServiceImpl implements CustomerService {
         }
 
         Customer customer = CustomerMapper.toEntity(request);
-        customer.setUser(user);
+    customer.setUser(user);
 
         Customer savedCustomer = customerRepository.save(customer);
 
