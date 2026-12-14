@@ -1,0 +1,4 @@
+**/target
+*.log
+response.json
+.DS_Store
